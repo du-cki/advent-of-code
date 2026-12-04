@@ -4,21 +4,14 @@ from aoc import aoc_day
 def shorest_length(barcode: str) -> int:
     n = len(barcode)
 
-    for k in range(1, n):
-        is_valid = True
+    for k in range(1, n + 1):
+        for i in range(k):
+            slot_chars = barcode[i::k]
 
-        slots: list[None | str] = [None] * k
-        for i, curr in enumerate(barcode):
-            if curr != "?":
-                slot_index = i % k
-
-                if slots[slot_index] is None:
-                    slots[slot_index] = curr
-                elif slots[slot_index] != curr:
-                    is_valid = False
-                    break
-
-        if is_valid:
+            known = set(slot_chars) - {"?"}
+            if len(known) > 1:
+                break
+        else:
             return k
 
     return n
