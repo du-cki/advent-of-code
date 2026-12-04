@@ -1,3 +1,5 @@
+import itertools
+
 from aoc import aoc_day
 
 
@@ -15,27 +17,16 @@ def part1(puzzle_in: str):
     nodes = parse(puzzle_in)
     squares = 0
 
-    for node_1 in nodes:
-        for node_2 in nodes:
-            if node_1.imag != node_2.imag:
-                continue
+    for node_1, node_2 in itertools.permutations(nodes, 2):
+        diff = node_2 - node_1
 
-            if node_1.real >= node_2.real:
-                continue
+        if diff.real != 0 and diff.imag != 0:
+            continue
 
-            dist = node_2.real - node_1.real
+        if (node_1 + diff * 1j in nodes) and (node_2 + diff * 1j in nodes):
+            squares += 1
 
-            sides = [
-                # complex(0, 0),  # top left
-                # complex(dist, 0),  # top right
-                complex(0, dist),  # bottom left
-                complex(dist, dist),  # bottom right
-            ]
-
-            if all(node_1 + side in nodes for side in sides):
-                squares += 1
-
-    return squares
+    return squares // 4
 
 
 @aoc_day(day=3, year=2026, part=2)
@@ -43,20 +34,11 @@ def part2(puzzle_in: str):
     nodes = parse(puzzle_in)
     squares = 0
 
-    for node_1 in nodes:
-        for node_2 in nodes:
-            if node_1 == node_2:
-                continue
+    for node_1, node_2 in itertools.permutations(nodes, 2):
+        diff = node_2 - node_1
 
-            diff = node_2 - node_1
-
-            sides = [
-                diff * 1j,  # bottom left
-                diff + (diff * 1j),  # bottom right
-            ]
-
-            if all(node_1 + side in nodes for side in sides):
-                squares += 1
+        if (node_1 + diff * 1j in nodes) and (node_2 + diff * 1j in nodes):
+            squares += 1
 
     return squares // 4
 
