@@ -60,7 +60,7 @@ def compute(instrs: Iterable[Instruction], *, d: int | None = None) -> int:
                 display = int(str(display).replace(lhs, rhs))
 
             case (Op.Octal, _):
-                display = int(f"{display:o}")
+                display = int(oct(display), 8)
 
             case (Op.Backspace, _):
                 display = int(str(display)[:-1] or "0")
