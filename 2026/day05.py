@@ -48,10 +48,8 @@ def compute(instrs: Iterable[Instruction], *, d: int | None = None) -> int:
     for instr in instrs:
         match instr:
             case (Op.Append, int(val)):
-                if display == 0:
-                    display = val
-                else:
-                    display = int(f"{display}{val}")
+                display = int(f"{display}{val}")
+
             case (Op.Multiply, int(val)):
                 display *= val
 
