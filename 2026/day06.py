@@ -1,4 +1,5 @@
-from collections import defaultdict
+import math
+from collections import defaultdict, deque
 
 from aoc import aoc_day
 
@@ -21,35 +22,78 @@ def parse_nodes(instr_manual: str) -> Node:
     return nodes
 
 
-def follow_nodes(nodes: Node):
-    alive = set(nodes.keys())
-    degrees = {node: len(neighbors) for node, neighbors in nodes.items()}
+def run_bfs(start: int, nodes: Node) -> dict[int, int]:
+    dist = {start: 0}
+    queue = deque([start])
 
-    while len(alive) > 1:
-        boundary = []
+    while queue:
+        current = queue.popleft()
 
-        for node in alive:
-            if degrees[node] <= 3:
-                boundary.append(node)
+        for n in nodes[current]:
+            if n not in dist:
+                dist[n] = dist[current] + 1
+                queue.append(n)
 
-        for node in boundary:
-            alive.remove(node)
+    return dist
 
-            for n in nodes[node]:
-                if n in alive:
-                    degrees[n] -= 1
 
-    return alive.pop()
+def get_local_coordinates(nodes: Node) -> dict[int, complex]:
+    N = math.isqrt(len(nodes))
+    corners = [node for node, edges in nodes.items() if len(edges) == 2]
+
+    d1 = run_bfs(corners[0], nodes)
+
+    c2 = next(c for c in corners if d1[c] == N - 1)
+    d2 = run_bfs(c2, nodes)
+
+    return {
+        node: complex(
+            (d1[node] - d2[node] + N - 1) // 2,
+            d1[node] - ((d1[node] - d2[node] + N - 1) // 2),
+        )
+        for node in nodes
+    }
 
 
 @aoc_day(day=6, year=2026, part=1)
 def part1(puzzle_in: str):
     nodes = parse_nodes(puzzle_in)
-    return follow_nodes(nodes)
+    local = get_local_coordinates(nodes)
+
+    N = math.isqrt(len(nodes))
+    target = complex(N // 2, N // 2)
+
+    for node, coord in local.items():
+        if coord == target:
+            return node
+
+    return ...
 
 
-@aoc_day(day=6, year=2026, part=2, sample=True)
+@aoc_day(day=6, year=2026, part=2)
 def part2(puzzle_in: str):
+    nodes = parse_nodes(puzzle_in)
+
+    local = get_local_coordinates(nodes)
+    ref = {1: 47 + 30j, 2: 29 + 59j, 3: 56 + 35j}
+
+    # fmt: off
+    transforms = [
+        lambda c: c,                  lambda c: c * 1j,
+        lambda c: c * -1,             lambda c: c * -1j,
+        lambda c: c.conjugate(),      lambda c: c.conjugate() * 1j,
+        lambda c: c.conjugate() * -1, lambda c: c.conjugate() * -1j
+    ]
+    # fmt: on
+
+    for _ in transforms:
+        c1, c2, c3 = _(local[1]), _(local[2]), _(local[3])
+        offset = ref[1] - c1
+
+        if c2 + offset == ref[2] and c3 + offset == ref[3]:
+            c2026 = _(local[2026]) + offset
+            return f"{int(c2026.real)},{int(c2026.imag)}"
+
     return ...
 
 
